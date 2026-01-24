@@ -1,6 +1,9 @@
-import {Schema, model} from "mongoose";
+import {Schema, model, } from "mongoose";
+import bcrypt from "bcryptjs";
+import jwt from "jsonwebtoken"; 
+import { IUser } from "../utils/types";
 
-const userSchema= new Schema({
+const UserSchema= new Schema({
     firstName : {
         type : String,
         required : true,
@@ -29,6 +32,8 @@ const userSchema= new Schema({
     timestamps : true
 });
 
-const UserModel = model("users", userSchema);
 
-module.exports = UserModel;
+
+const UserSchemaModel = model("users", UserSchema);
+
+export default UserSchemaModel;
