@@ -1,5 +1,9 @@
+import { config } from "dotenv";
+config();
 import bcrypts from "bcryptjs";
 import zod from "zod";
+import jwt from "jsonwebtoken";
+
 export const hashPassword = async (password: string): Promise<string> => {
     const salt = await bcrypts.genSalt(10);
     const hash = await bcrypts.hash(password, salt);
@@ -42,3 +46,15 @@ export const UserRegistrationSchema = zod.object({
         .url()
         .optional()
 });
+
+
+export const tokenGenerator = async (id : string) => {
+    try {
+        const privateKey : string = `${process.env.AUTH_TOKEN_PRIVATE_KEY}`
+
+        const  token = jwt.sign({ id }, privateKey );
+        return token;
+    } catch (error) {
+        throw new Error("Error while Authenticating -" + error);
+    }
+}

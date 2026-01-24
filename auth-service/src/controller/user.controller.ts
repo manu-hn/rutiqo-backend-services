@@ -1,6 +1,6 @@
 import UserSchemaModel from "../models/user.model";
 import { Request, Response } from 'express';
-import { hashPassword, UserRegistrationSchema } from "../utils/helper";
+import { hashPassword, UserRegistrationSchema, tokenGenerator, comparePassword } from "../utils/helper";
 
 
 export const loginUser = async (req: Request, res: Response) => {
@@ -8,6 +8,25 @@ export const loginUser = async (req: Request, res: Response) => {
         const { email, password } = req.body;
 
         const user = await UserSchemaModel.findOne({ email });
+        
+        if (!user) {
+            return res.status(400).json({ message: "Invalid email or password" });
+        }
+        const token = await tokenGenerator(user!.id);
+        const isPasswordValid = await comparePassword(password, user?.password!);
+        if (!isPasswordValid) {
+            return res.status(400).json({ message: "Invalid email or password" });
+        }
+        const { password: hashed, ...rest } = user;
+        res.cookie("auth_token", token, {
+            httpOnly: true,
+            secure: true,
+            sameSite: "strict",
+            expires: new Date(Date.now() + 24 * 60 * 60 * 1000)
+        });
+        return res.status(200).json({ message: "Login successful", data: rest, });
+
+
 
     } catch (error) {
         res.status(400).json({ message: "Something Went Wrong", error: error });
