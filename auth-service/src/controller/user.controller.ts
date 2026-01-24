@@ -1,6 +1,7 @@
 import UserSchemaModel from "../models/user.model";
 import { Request, Response } from 'express';
-import { hashPassword } from "../utils/helper";
+import { hashPassword, UserRegistrationSchema } from "../utils/helper";
+
 
 export const loginUser = async (req: Request, res: Response) => {
     try {
@@ -15,20 +16,29 @@ export const loginUser = async (req: Request, res: Response) => {
 
 export const registerUser = async (req: Request, res: Response) => {
     try {
+        const result = UserRegistrationSchema.safeParse(req.body);
+
+        if (!result.success) {
+            return res.status(400).json({
+                message: "Invalid input",
+                errors: result.error.flatten().fieldErrors
+            });
+        }
+
         const { firstName, lastName, mobileNumber, email, password, profilePhoto } = req.body;
 
         const existingUser = await UserSchemaModel.findOne({ email });
         if (existingUser) {
             return res.status(400).json({ message: "User already exists with this email" });
         }
-        const hashed =await hashPassword(password);
+        const hashed = await hashPassword(password);
 
         const newUser = new UserSchemaModel({
             firstName,
             lastName,
             mobileNumber,
             email,
-            password : hashed,
+            password: hashed,
             profilePhoto
         });
 
